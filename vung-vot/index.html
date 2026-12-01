@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f99">
+<title>Hiệu Lệnh Vung Vợt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-screen trainer — call stage on the left, controls on the right; stacks on phones. Hard-court blue = Left, clay orange = Right, optic-yellow ball = beeps. */
+:root {
+  --bg: #eef3f6;
+  --surface: #ffffff;
+  --surface-2: #e2e9ee;
+  --ink: #0f2236;
+  --muted: #566a7e;
+  --line: #cfd9e1;
+  --left: #1f5f99;
+  --left-soft: #d8e7f5;
+  --right: #b44c26;
+  --right-soft: #f6e1d6;
+  --ball: #cfdd25;
+  --ball-ink: #1c2300;
+  --on-accent: #ffffff;
+  --focus: #1f5f99;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1520; --surface: #102131; --surface-2: #172b3d; --ink: #e6edf3; --muted: #93a6b8; --line: #25394d;
+    --left: #5ea8ea; --left-soft: #13304a; --right: #ee8559; --right-soft: #3b2116;
+    --ball: #d9e83f; --ball-ink: #1c2300; --on-accent: #07121c; --focus: #9fd0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1520; --surface: #102131; --surface-2: #172b3d; --ink: #e6edf3; --muted: #93a6b8; --line: #25394d;
+  --left: #5ea8ea; --left-soft: #13304a; --right: #ee8559; --right-soft: #3b2116;
+  --ball: #d9e83f; --ball-ink: #1c2300; --on-accent: #07121c; --focus: #9fd0ff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: 0.01em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header.top h1 { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 800; text-transform: uppercase; }
+header.top h1 span { color: var(--left); }
+header.top h1 em { font-style: normal; color: var(--right); }
+header.top p { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
+
+.app { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 920px) { .app { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; } }
+
+/* ---------- Stage ---------- */
+.stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 14px;
+  min-width: 0;
+}
+.stage-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.beeps { display: flex; gap: 8px; }
+.beeps i {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface-2); border: 1px solid var(--line);
+  transition: background 60ms, transform 60ms;
+}
+.beeps i.on { background: var(--ball); border-color: var(--ball); transform: scale(1.25); }
+.counter { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--muted); display: flex; gap: 14px; }
+.counter b { color: var(--ink); }
+
+.call {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(2.6rem, 10vw, 5.6rem);
+  line-height: 0.95;
+  text-align: center;
+  min-height: 1.95em;
+  display: flex; align-items: center; justify-content: center;
+  text-wrap: balance;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.call.left { color: var(--left); }
+.call.right { color: var(--right); }
+.call.pop { animation: pop 260ms ease-out; }
+@keyframes pop { from { transform: scale(1.12); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .call.pop { animation: none; } .beeps i { transition: none; } }
+
+.zones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  grid-template-rows: auto repeat(3, minmax(56px, 1fr));
+  gap: 6px;
+}
+.zones .colhead {
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 0.95rem; text-align: center; color: var(--muted);
+}
+.zones .colhead small { display: block; font-family: var(--font-body); font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 0.78rem; }
+.zone {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); font-size: 1rem;
+  background: var(--bg);
+  transition: background 80ms, color 80ms;
+}
+.zone.left.on { background: var(--left); color: var(--on-accent); border-color: var(--left); border-style: solid; }
+.zone.right.on { background: var(--right); color: var(--on-accent); border-color: var(--right); border-style: solid; }
+.zones .figure { grid-column: 2; grid-row: 2 / span 3; display: flex; align-items: stretch; justify-content: center; }
+.zones .figure svg { width: 100%; height: 100%; }
+/* Level 1: each side is one block */
+.lvl1 .zone { color: transparent; }
+.lvl1 .zone.r1 { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.lvl1 .zone.r2 { border-radius: 0; }
+.lvl1 .zone.r3 { border-top-left-radius: 0; border-top-right-radius: 0; }
+.lvl1 .zones { row-gap: 0; }
+.lvl1 .zones .colhead { margin-bottom: 6px; }
+
+.feet { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; border-top: 1px solid var(--line); padding-top: 12px; }
+.feet svg { width: 230px; max-width: 100%; height: auto; }
+.feet .legend { font-size: 0.88rem; color: var(--muted); max-width: 30ch; }
+.feet .legend b { color: var(--ink); }
+
+.history { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; }
+.history span {
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.04em;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+}
+.history span.left { background: var(--left-soft); color: var(--left); border-color: transparent; }
+.history span.right { background: var(--right-soft); color: var(--right); border-color: transparent; }
+.history span:first-child { outline: 2px solid currentColor; outline-offset: 1px; }
+
+/* ---------- Controls ---------- */
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.transport { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+button {
+  font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); padding: 10px 14px; font-weight: 600;
+}
+button:hover { border-color: var(--muted); }
+button.go {
+  background: var(--ball); color: var(--ball-ink); border-color: var(--ball);
+  font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 12px 18px;
+}
+button.go:hover { filter: brightness(0.96); border-color: var(--ball); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+.seg button { border: 0; background: transparent; padding: 8px 6px; border-radius: 9px; color: var(--muted); line-height: 1.15; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.seg.levels button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; }
+.seg.levels b { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; }
+.seg.levels small { font-size: 0.78rem; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label, .field > .lab { font-weight: 600; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; min-width: 0; }
+input[type="range"] { width: 100%; accent-color: var(--left); }
+.checks { display: flex; flex-direction: column; gap: 8px; }
+.checks label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.93rem; }
+.checks input { margin-top: 4px; accent-color: var(--left); }
+.chiprow { display: flex; gap: 6px; flex-wrap: wrap; }
+.chiprow label { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 0.92rem; cursor: pointer; }
+.chiprow input { accent-color: var(--left); }
+.note { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.note.warn { color: var(--right); }
+
+/* ---------- Guide ---------- */
+.guide { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .guide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.guide article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.guide article.wide { grid-column: 1 / -1; }
+.guide h3 { font-size: 1.4rem; text-transform: uppercase; }
+.guide h3 .tag { font-size: 0.95rem; color: var(--muted); margin-right: 6px; }
+.guide p, .guide li { margin: 0; color: var(--ink); max-width: 70ch; }
+.guide ul, .guide ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.guide .muted { color: var(--muted); }
+.steps { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.steps div { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: var(--bg); }
+.steps h4 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; text-transform: uppercase; }
+.steps h4 small { font-family: var(--font-body); font-size: 0.85rem; color: var(--muted); text-transform: none; font-weight: 500; }
+kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--surface-2); }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Hiệu lệnh <span>vung</span> <em>vợt</em></h1>
+      <p>Tít tít tít… rồi hô bất ngờ. Nghe lệnh, mở vợt đúng bên, vung, về tư thế sẵn sàng ngay.</p>
+    </div>
+  </header>
+
+  <div class="app">
+    <section class="stage lvl1" id="stage" aria-live="polite">
+      <div class="stage-head">
+        <div class="beeps" id="beeps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="counter"><span>Lần <b id="repNow">0</b>/<span id="repTotal">20</span></span><span id="clock">0:00</span></div>
+      </div>
+
+      <div class="call" id="call">Sẵn sàng</div>
+
+      <div class="zones" id="zones">
+        <div class="colhead" id="headL">Left<small>Trái tay</small></div>
+        <div></div>
+        <div class="colhead" id="headR">Right<small>Thuận tay</small></div>
+        <div class="zone left r1" data-side="left" data-h="high">High</div>
+        <div class="figure" aria-hidden="true">
+          <svg viewBox="0 0 60 190" preserveAspectRatio="xMidYMid meet">
+            <circle cx="30" cy="20" r="12" fill="none" stroke="var(--muted)" stroke-width="3"/>
+            <path d="M30 34 L30 104 M30 50 L10 82 M30 50 L50 82 M30 104 L14 176 M30 104 L46 176" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="zone right r1" data-side="right" data-h="high">High</div>
+        <div class="zone left r2" data-side="left" data-h="mid">Mid</div>
+        <div class="zone right r2" data-side="right" data-h="mid">Mid</div>
+        <div class="zone left r3" data-side="left" data-h="low">Low</div>
+        <div class="zone right r3" data-side="right" data-h="low">Low</div>
+      </div>
+
+      <div class="feet" id="feet" hidden>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Sơ đồ bước chân nhìn từ trên xuống, lưới ở phía trên">
+          <line x1="8" y1="8" x2="192" y2="8" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="100" y="22" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="Barlow, sans-serif" letter-spacing="2">LƯỚI</text>
+          <g id="footTargets"></g>
+          <line id="footLine" x1="100" y1="78" x2="100" y2="78" stroke="var(--left)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="100" cy="78" r="9" fill="var(--ink)"/>
+        </svg>
+        <p class="legend" id="feetLegend"><b>Mức 3:</b> chấm đậm là vị trí sẵn sàng. Một bước ra điểm sáng, vung, rồi bước về giữa.</p>
+      </div>
+
+      <div class="history" id="history" aria-label="Các lệnh vừa hô"></div>
+    </section>
+
+    <div class="panel">
+      <div class="transport">
+        <button class="go" id="goBtn" type="button">Bắt đầu</button>
+        <button id="resetBtn" type="button" title="Dừng và đếm lại từ đầu">Làm lại</button>
+        <button id="testBtn" type="button" title="Nghe thử một lệnh">Thử giọng</button>
+      </div>
+      <p class="note">Phím <kbd>Space</kbd> để bắt đầu hoặc tạm dừng. Màn hình sẽ được giữ sáng khi đang tập (nếu trình duyệt cho phép).</p>
+
+      <div class="card">
+        <h2>Mức độ</h2>
+        <div class="seg levels" role="group" aria-label="Mức độ">
+          <button type="button" data-level="1" aria-pressed="true"><b>1</b><small>Trái / Phải</small></button>
+          <button type="button" data-level="2" aria-pressed="false"><b>2</b><small>+ Cao / Giữa / Thấp</small></button>
+          <button type="button" data-level="3" aria-pressed="false"><b>3</b><small>+ Một bước chân</small></button>
+        </div>
+
+        <div class="lvl3opts" id="lvl3opts" hidden>
+          <div class="field">
+            <span class="lab">Bước chân được hô</span>
+            <div class="chiprow">
+              <label><input type="checkbox" id="stepWide" checked> Wide · Ngang</label>
+              <label><input type="checkbox" id="stepIn" checked> In · Lên</label>
+              <label><input type="checkbox" id="stepBack" checked> Back · Lùi</label>
+            </div>
+          </div>
+          <div class="checks" style="margin-top:10px">
+            <label><input type="checkbox" id="l3Height" checked> Hô kèm độ cao (High / Mid / Low)</label>
+            <label><input type="checkbox" id="realistic" checked> Độ cao hợp lý theo bước: lùi thường gặp bóng cao, lên thường gặp bóng thấp</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nhịp tập</h2>
+        <div class="field">
+          <label for="pace">Thời gian vung và về sẵn sàng <output id="paceOut">2.5 giây</output></label>
+          <input type="range" id="pace" min="1.5" max="7" step="0.5" value="2.5">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="reps">Số lần mỗi hiệp</label>
+            <select id="reps">
+              <option value="10">10 lần</option>
+              <option value="20" selected>20 lần</option>
+              <option value="30">30 lần</option>
+              <option value="50">50 lần</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="beepMode">Tiếng tít trước lệnh</label>
+            <select id="beepMode">
+              <option value="fixed">Luôn 3 tít</option>
+              <option value="random" selected>2–4 tít, ngẫu nhiên</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="surprise">Độ bất ngờ của lệnh</label>
+            <select id="surprise">
+              <option value="0">Đều nhịp</option>
+              <option value="1" selected>Trễ nhẹ ngẫu nhiên</option>
+              <option value="2">Rất khó đoán</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hand">Tay thuận</label>
+            <select id="hand">
+              <option value="R" selected>Tay phải</option>
+              <option value="L">Tay trái</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Giọng hô</h2>
+        <div class="seg" role="group" aria-label="Ngôn ngữ lệnh">
+          <button type="button" data-lang="en" aria-pressed="true">English<br><small>Left · Right</small></button>
+          <button type="button" data-lang="vi" aria-pressed="false">Tiếng Việt<br><small>Trái · Phải</small></button>
+        </div>
+        <div class="field">
+          <label for="voice">Giọng đọc trên thiết bị</label>
+          <select id="voice"></select>
+          <p class="note warn" id="voiceWarn" hidden></p>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="rate">Tốc độ hô <output id="rateOut">1.1×</output></label>
+            <input type="range" id="rate" min="0.8" max="1.8" step="0.1" value="1.1">
+          </div>
+          <div class="field">
+            <label for="vol">Âm lượng tít <output id="volOut">60%</output></label>
+            <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="guide" aria-label="Hướng dẫn">
+    <article>
+      <h3><span class="tag">Mức 1</span>Mở vợt</h3>
+      <p>Lệnh: <b>Left</b> hoặc <b>Right</b>.</p>
+      <ul>
+        <li>Đứng sẵn sàng ở giữa, vợt trước người, trọng tâm trên mũi chân.</li>
+        <li>Nghe tít tít tít, nhún nhẹ theo nhịp.</li>
+        <li>Nghe lệnh: xoay vai mở vợt về bên đó, vung một cái, về tư thế sẵn sàng ngay.</li>
+      </ul>
+    </article>
+    <article>
+      <h3><span class="tag">Mức 2</span>Cao · Giữa · Thấp</h3>
+      <p>Lệnh: <b>Left High</b>, <b>Right Low</b>, <b>Left Mid</b>…</p>
+      <ul>
+        <li><b>High</b>: điểm chạm ngang vai, mở vợt cao, vung ngang hoặc hơi xuống.</li>
+        <li><b>Mid</b>: điểm chạm ngang hông, vung thấp lên cao bình thường.</li>
+        <li><b>Low</b>: hạ trọng tâm, gập gối (không cúi lưng), đầu vợt dưới bóng, vung lên.</li>
+      </ul>
+    </article>
+    <article>
+      <h3><span class="tag">Mức 3</span>Thêm một bước</h3>
+      <p>Lệnh có thêm bước chân: <b>Left Wide</b>, <b>Right Back High</b>, <b>Left In Low</b>…</p>
+      <p class="muted">Thứ tự lệnh luôn là: bên → bước → độ cao. Chi tiết ở phần gợi ý bên dưới.</p>
+    </article>
+
+    <article class="wide">
+      <h3><span class="tag">Gợi ý</span>Mức 3: di chuyển một bước</h3>
+      <p>Ba loại bước, mỗi loại ứng với một tình huống bóng thật. Mỗi lần chỉ một bước ra, vung, rồi bước về giữa.</p>
+      <div class="steps">
+        <div>
+          <h4>Wide <small>Ngang · bóng ra xa</small></h4>
+          <p>Bước chân cùng bên ra ngang (Right → chân phải, Left → chân trái). Đánh thế đứng mở (open stance), đẩy chân ngoài để về giữa.</p>
+        </div>
+        <div>
+          <h4>In <small>Lên · bóng ngắn</small></h4>
+          <p>Bước chân đối diện chéo lên phía trước (Right → chân trái, Left → chân phải). Thế đứng neutral, dồn trọng lượng về trước khi vung, rồi lùi về.</p>
+        </div>
+        <div>
+          <h4>Back <small>Lùi · bóng sâu</small></h4>
+          <p>Drop step: xoay hông, lùi chân cùng bên chéo ra sau (Right → chân phải). Vai xoay sẵn, đánh thế mở hoặc bán mở, rồi bước lên về giữa.</p>
+        </div>
+      </div>
+      <p><b>Lộ trình nên tập</b></p>
+      <ol>
+        <li>Chỉ bật <b>Wide</b>, tắt độ cao. Tập đến khi bước và mở vợt diễn ra cùng lúc.</li>
+        <li>Bật <b>Wide + Back</b>. Bóng sâu là lỗi hay gặp nhất khi bị ép lùi.</li>
+        <li>Bật đủ ba bước, bật độ cao với tuỳ chọn “hợp lý” (Back → thường High, In → thường Low).</li>
+        <li>Tắt “hợp lý” để có tổ hợp khó như <b>In High</b> (bóng bổng ngắn) hay <b>Back Low</b> (bóng sâu, nảy thấp).</li>
+        <li>Chuyển độ bất ngờ sang “Rất khó đoán” và giảm thời gian vung xuống còn 2,5–3 giây.</li>
+      </ol>
+      <p class="muted">Mẹo: giữ một nhịp nhún nhỏ (split step) theo tiếng tít để khi lệnh vang lên bạn đang ở trên mũi chân. Bước về giữa cũng là một phần của động tác, đừng đứng lại ngắm cú vung.</p>
+    </article>
+  </section>
+</div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const STORE = 'hieu-lenh-vung-vot.v1';
+  const BEEP_GAP = 340;
+
+  const WORDS = {
+    en: { left: 'Left', right: 'Right', high: 'High', mid: 'Mid', low: 'Low', wide: 'Wide', in: 'In', back: 'Back', ready: 'Ready', done: 'Good job', idle: 'Ready' },
+    vi: { left: 'Trái', right: 'Phải', high: 'Cao', mid: 'Giữa', low: 'Thấp', wide: 'Ngang', in: 'Lên', back: 'Lùi', ready: 'Sẵn sàng', done: 'Xong rồi', idle: 'Sẵn sàng' }
+  };
+
+  const defaults = {
+    level: 1, lang: 'en', voiceURI: '', reps: 20,
+    pace: { 1: 2.5, 2: 3, 3: 4 },
+    beepMode: 'random', surprise: 1, hand: 'R',
+    steps: { wide: true, in: true, back: true },
+    l3Height: true, realistic: true, rate: 1.1, vol: 0.6
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (raw) {
+        const s = JSON.parse(raw);
+        return Object.assign({}, defaults, s, { pace: Object.assign({}, defaults.pace, s.pace), steps: Object.assign({}, defaults.steps, s.steps) });
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaults));
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+  const S = load();
+
+  // ---------- Audio ----------
+  let ctx = null;
+  function ensureAudio() {
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+  }
+  function beep(freq = 1050, dur = 0.075) {
+    if (!ctx || S.vol <= 0) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, S.vol), t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
+  // ---------- Speech ----------
+  const synth = window.speechSynthesis || null;
+  let voices = [];
+  function langCode() { return S.lang === 'vi' ? 'vi' : 'en'; }
+  function refreshVoices() {
+    if (!synth) {
+      $('#voice').innerHTML = '<option>Không hỗ trợ đọc giọng nói</option>';
+      $('#voiceWarn').hidden = false;
+      $('#voiceWarn').textContent = 'Trình duyệt này không đọc được giọng nói. Bạn vẫn có tiếng tít và lệnh hiện trên màn hình.';
+      return;
+    }
+    const all = synth.getVoices();
+    voices = all.filter(v => (v.lang || '').toLowerCase().startsWith(langCode()));
+    const sel = $('#voice');
+    sel.innerHTML = '';
+    if (!voices.length) {
+      const o = document.createElement('option');
+      o.value = ''; o.textContent = 'Giọng mặc định của thiết bị';
+      sel.appendChild(o);
+    } else {
+      voices.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')';
+        sel.appendChild(o);
+      });
+      if (S.voiceURI && voices.some(v => v.voiceURI === S.voiceURI)) sel.value = S.voiceURI;
+    }
+    const warn = $('#voiceWarn');
+    if (all.length && !voices.length && S.lang === 'vi') {
+      warn.hidden = false;
+      warn.textContent = 'Thiết bị chưa có giọng tiếng Việt nên lệnh có thể bị đọc sai. Hãy cài giọng tiếng Việt trong cài đặt hệ thống, hoặc dùng English.';
+    } else {
+      warn.hidden = true;
+    }
+  }
+  function pickVoice() {
+    if (!voices.length) return null;
+    return voices.find(v => v.voiceURI === S.voiceURI) || voices[0];
+  }
+  function speak(text) {
+    if (!synth) return;
+    try {
+      if (synth.speaking || synth.pending) synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = S.lang === 'vi' ? 'vi-VN' : 'en-US';
+      const v = pickVoice();
+      if (v) u.voice = v;
+      u.rate = S.rate;
+      u.pitch = 1;
+      u.volume = 1;
+      synth.speak(u);
+    } catch (e) {}
+  }
+  if (synth) {
+    refreshVoices();
+    if ('onvoiceschanged' in synth) synth.onvoiceschanged = refreshVoices;
+    setTimeout(refreshVoices, 600);
+  }
+
+  // ---------- Call generation ----------
+  const rand = (a) => a[Math.floor(Math.random() * a.length)];
+  const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  function weighted(pairs) {
+    const total = pairs.reduce((s, p) => s + p[1], 0);
+    let r = Math.random() * total;
+    for (const [k, w] of pairs) { if ((r -= w) <= 0) return k; }
+    return pairs[pairs.length - 1][0];
+  }
+  let recent = [];
+  function genCall() {
+    const lastSides = recent.slice(0, 3).map(c => c.side);
+    let side = rand(['left', 'right']);
+    if (lastSides.length === 3 && lastSides.every(s => s === side)) side = side === 'left' ? 'right' : 'left';
+
+    let step = null, height = null;
+    if (S.level === 3) {
+      const enabled = ['wide', 'in', 'back'].filter(k => S.steps[k]);
+      step = rand(enabled.length ? enabled : ['wide']);
+    }
+    const wantHeight = S.level === 2 || (S.level === 3 && S.l3Height);
+    if (wantHeight) {
+      if (S.level === 3 && S.realistic && step === 'back') height = weighted([['high', 5], ['mid', 3.5], ['low', 1.5]]);
+      else if (S.level === 3 && S.realistic && step === 'in') height = weighted([['low', 5], ['mid', 3.5], ['high', 1.5]]);
+      else height = rand(['high', 'mid', 'low']);
+    }
+    const c = { side, step, height };
+    // avoid the exact same call three times running
+    const key = (x) => x.side + x.step + x.height;
+    if (recent.length >= 2 && key(recent[0]) === key(c) && key(recent[1]) === key(c)) return genCall();
+    return c;
+  }
+  function words(c) { const W = WORDS[S.lang]; return [c.side, c.step, c.height].filter(Boolean).map(k => W[k]); }
+
+  // ---------- Display ----------
+  const callEl = $('#call');
+  function showIdle(text) {
+    callEl.className = 'call';
+    callEl.textContent = text || WORDS[S.lang].idle;
+    $$('.zone').forEach(z => z.classList.remove('on'));
+    setFoot(null);
+  }
+  function showCall(c) {
+    callEl.className = 'call ' + c.side;
+    callEl.textContent = words(c).join(' · ');
+    void callEl.offsetWidth;
+    callEl.classList.add('pop');
+    $$('.zone').forEach(z => {
+      const on = z.dataset.side === c.side && (!c.height || z.dataset.h === c.height);
+      z.classList.toggle('on', on);
+    });
+    setFoot(c);
+  }
+  function flashDot(i) {
+    const dots = $$('#beeps i');
+    dots.forEach(d => d.classList.remove('on'));
+    if (dots[i]) dots[i].classList.add('on');
+    setTimeout(() => dots[i] && dots[i].classList.remove('on'), 160);
+  }
+
+  // footwork diagram (top-down, net at top)
+  const C = { x: 100, y: 78 };
+  const T = {
+    'left-wide': [26, 78], 'left-in': [56, 34], 'left-back': [56, 124],
+    'right-wide': [174, 78], 'right-in': [144, 34], 'right-back': [144, 124]
+  };
+  const tg = $('#footTargets');
+  Object.entries(T).forEach(([k, [x, y]]) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    g.setAttribute('cx', x); g.setAttribute('cy', y); g.setAttribute('r', 8);
+    g.setAttribute('fill', 'var(--surface-2)'); g.setAttribute('stroke', 'var(--line)'); g.setAttribute('stroke-width', '2');
+    g.dataset.k = k;
+    tg.appendChild(g);
+  });
+  function setFoot(c) {
+    const line = $('#footLine');
+    tg.querySelectorAll('circle').forEach(el => { el.setAttribute('fill', 'var(--surface-2)'); el.setAttribute('stroke', 'var(--line)'); });
+    if (!c || !c.step) { line.setAttribute('x2', C.x); line.setAttribute('y2', C.y); return; }
+    const k = c.side + '-' + c.step;
+    const [x, y] = T[k];
+    const col = c.side === 'left' ? 'var(--left)' : 'var(--right)';
+    line.setAttribute('stroke', col);
+    line.setAttribute('x2', x); line.setAttribute('y2', y);
+    const el = tg.querySelector('[data-k="' + k + '"]');
+    if (el) { el.setAttribute('fill', col); el.setAttribute('stroke', col); }
+  }
+
+  function pushHistory(c) {
+    const h = $('#history');
+    const s = document.createElement('span');
+    s.className = c.side;
+    s.textContent = words(c).join(' ');
+    h.prepend(s);
+    while (h.children.length > 8) h.lastChild.remove();
+  }
+  function clearHistory() { $('#history').innerHTML = ''; }
+
+  // ---------- Session ----------
+  let token = 0, running = false, rep = 0, started = false;
+  let counts = { left: 0, right: 0 };
+  let activeMs = 0, runStart = 0;
+  const timers = new Set();
+  function wait(ms) { return new Promise(res => { const id = setTimeout(() => { timers.delete(id); res(); }, ms); timers.add(id); }); }
+  function clearTimers() { timers.forEach(clearTimeout); timers.clear(); }
+
+  function updateCounter() {
+    $('#repNow').textContent = rep;
+    $('#repTotal').textContent = S.reps ? S.reps : '∞';
+  }
+  function fmt(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  setInterval(() => { $('#clock').textContent = fmt(activeMs + (running ? performance.now() - runStart : 0)); }, 250);
+
+  let wakeLock = null;
+  async function keepAwake() {
+    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; }
+  }
+  function releaseAwake() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
+
+  async function loop(my) {
+    while (my === token) {
+      if (S.reps && rep >= S.reps) { finish(); return; }
+      const n = S.beepMode === 'fixed' ? 3 : randInt(2, 4);
+      for (let i = 0; i < n; i++) {
+        if (my !== token) return;
+        beep();
+        flashDot(i);
+        await wait(BEEP_GAP);
+      }
+      if (my !== token) return;
+      const jitter = [0, 450, 1100][S.surprise] || 0;
+      if (jitter) await wait(Math.random() * jitter);
+      if (my !== token) return;
+      const c = genCall();
+      recent.unshift(c); recent = recent.slice(0, 4);
+      counts[c.side]++;
+      rep++;
+      showCall(c);
+      speak(words(c).join(' '));
+      updateCounter();
+      pushHistory(c);
+      await wait(S.pace[S.level] * 1000);
+      if (my !== token) return;
+      showIdle(' ');
+      callEl.textContent = '·';
+    }
+  }
+
+  function setGoLabel() {
+    $('#goBtn').textContent = running ? 'Tạm dừng' : (started && (!S.reps || rep < S.reps) ? 'Tiếp tục' : 'Bắt đầu');
+  }
+
+  async function start() {
+    ensureAudio();
+    if (S.reps && rep >= S.reps) reset(true);
+    running = true;
+    runStart = performance.now();
+    const my = ++token;
+    setGoLabel();
+    keepAwake();
+    speak(WORDS[S.lang].ready);
+    showIdle(WORDS[S.lang].ready);
+    started = true;
+    setGoLabel();
+    await wait(1300);
+    if (my !== token) return;
+    loop(my);
+  }
+  function pause() {
+    if (!running) return;
+    token++;
+    clearTimers();
+    try { synth && synth.cancel(); } catch (e) {}
+    activeMs += performance.now() - runStart;
+    running = false;
+    releaseAwake();
+    showIdle('Tạm dừng');
+    setGoLabel();
+  }
+  function finish() {
+    token++;
+    clearTimers();
+    activeMs += performance.now() - runStart;
+    running = false;
+    releaseAwake();
+    speak(WORDS[S.lang].done);
+    const W = WORDS[S.lang];
+    showIdle('Xong ' + rep + ' lần');
+    const h = $('#history');
+    const s = document.createElement('span');
+    s.textContent = W.left + ' ' + counts.left + ' · ' + W.right + ' ' + counts.right;
+    h.prepend(s);
+    setGoLabel();
+  }
+  function reset(silent) {
+    token++;
+    clearTimers();
+    try { synth && synth.cancel(); } catch (e) {}
+    running = false; started = false; rep = 0; activeMs = 0; recent = []; counts = { left: 0, right: 0 };
+    releaseAwake();
+    clearHistory();
+    updateCounter();
+    if (!silent) showIdle();
+    setGoLabel();
+  }
+
+  $('#goBtn').addEventListener('click', () => { running ? pause() : start(); });
+  $('#resetBtn').addEventListener('click', () => reset(false));
+  $('#testBtn').addEventListener('click', () => {
+    ensureAudio();
+    const c = genCall();
+    beep();
+    setTimeout(() => { speak(words(c).join(' ')); if (!running) { showCall(c); } }, 250);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); running ? pause() : start(); }
+  });
+
+  // ---------- Settings UI ----------
+  function applyLevelUI() {
+    $$('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.level) === S.level)));
+    const stage = $('#stage');
+    const showHeights = S.level === 2 || (S.level === 3 && S.l3Height);
+    stage.classList.toggle('lvl1', !showHeights);
+    $('#feet').hidden = S.level !== 3;
+    $('#lvl3opts').hidden = S.level !== 3;
+    $('#pace').value = S.pace[S.level];
+    $('#paceOut').textContent = String(S.pace[S.level]).replace('.', ',') + ' giây';
+  }
+  function applyHandUI() {
+    const lefty = S.hand === 'L';
+    $('#headL').innerHTML = WORDS[S.lang].left + '<small>' + (lefty ? 'Thuận tay' : 'Trái tay') + '</small>';
+    $('#headR').innerHTML = WORDS[S.lang].right + '<small>' + (lefty ? 'Trái tay' : 'Thuận tay') + '</small>';
+    $$('.zone').forEach(z => { z.textContent = WORDS[S.lang][z.dataset.h]; });
+  }
+  function applyLangUI() {
+    $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+    refreshVoices();
+    applyHandUI();
+    if (!running) showIdle(started ? callEl.textContent : undefined);
+  }
+
+  $$('[data-level]').forEach(b => b.addEventListener('click', () => { S.level = Number(b.dataset.level); save(); applyLevelUI(); }));
+  $$('[data-lang]').forEach(b => b.addEventListener('click', () => { S.lang = b.dataset.lang; S.voiceURI = ''; save(); applyLangUI(); }));
+  $('#voice').addEventListener('change', (e) => { S.voiceURI = e.target.value; save(); });
+  $('#pace').addEventListener('input', (e) => { S.pace[S.level] = Number(e.target.value); $('#paceOut').textContent = String(S.pace[S.level]).replace('.', ',') + ' giây'; save(); });
+  $('#reps').addEventListener('change', (e) => { S.reps = Number(e.target.value); updateCounter(); setGoLabel(); save(); });
+  $('#beepMode').addEventListener('change', (e) => { S.beepMode = e.target.value; save(); });
+  $('#surprise').addEventListener('change', (e) => { S.surprise = Number(e.target.value); save(); });
+  $('#hand').addEventListener('change', (e) => { S.hand = e.target.value; applyHandUI(); save(); });
+  $('#rate').addEventListener('input', (e) => { S.rate = Number(e.target.value); $('#rateOut').textContent = S.rate.toFixed(1) + '×'; save(); });
+  $('#vol').addEventListener('input', (e) => { S.vol = Number(e.target.value); $('#volOut').textContent = Math.round(S.vol * 100) + '%'; save(); });
+  $('#l3Height').addEventListener('change', (e) => { S.l3Height = e.target.checked; save(); applyLevelUI(); });
+  $('#realistic').addEventListener('change', (e) => { S.realistic = e.target.checked; save(); });
+  [['stepWide', 'wide'], ['stepIn', 'in'], ['stepBack', 'back']].forEach(([id, k]) => {
+    $('#' + id).addEventListener('change', (e) => {
+      S.steps[k] = e.target.checked;
+      if (!S.steps.wide && !S.steps.in && !S.steps.back) { S.steps[k] = true; e.target.checked = true; }
+      save();
+    });
+  });
+
+  // initial values
+  $('#reps').value = String(S.reps);
+  $('#beepMode').value = S.beepMode;
+  $('#surprise').value = String(S.surprise);
+  $('#hand').value = S.hand;
+  $('#rate').value = S.rate; $('#rateOut').textContent = Number(S.rate).toFixed(1) + '×';
+  $('#vol').value = S.vol; $('#volOut').textContent = Math.round(S.vol * 100) + '%';
+  $('#l3Height').checked = S.l3Height;
+  $('#realistic').checked = S.realistic;
+  $('#stepWide').checked = S.steps.wide; $('#stepIn').checked = S.steps.in; $('#stepBack').checked = S.steps.back;
+  applyLevelUI();
+  applyLangUI();
+  updateCounter();
+  showIdle();
+  setGoLabel();
+})();
+</script>
+</body>
+</html>
