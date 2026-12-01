@@ -110,6 +110,20 @@ header.top p { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
 @keyframes pop { from { transform: scale(1.12); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .call.pop { animation: none; } .beeps i { transition: none; } }
 
+.cps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cps li {
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg);
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; transition: background 80ms, border-color 80ms;
+}
+.cps li b { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: 1.02rem; line-height: 1.1; }
+.cps li b i { font-style: normal; color: var(--muted); margin-right: 4px; }
+.cps li span { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+.cps li.on { background: var(--ball); border-color: var(--ball); }
+.cps li.on b, .cps li.on b i, .cps li.on span { color: var(--ball-ink); }
+.cps li.done { border-color: var(--muted); }
+.cps li.done b i { color: var(--ink); }
+@media (max-width: 480px) { .cps li span { display: none; } }
+
 .zones {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
@@ -232,6 +246,12 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
 
       <div class="call" id="call">Sẵn sàng</div>
 
+      <ol class="cps" id="cps" aria-label="Check point của cú vung">
+        <li data-cp="0"><b><i>1</i>Mở vợt đủ sâu</b><span>Vai xoay hết, vợt ra sau qua thân</span></li>
+        <li data-cp="1"><b><i>2</i>Vung cán tới trước</b><span>Đuôi cán dẫn đường, đầu vợt còn ở sau</span></li>
+        <li data-cp="2"><b><i>3</i>Đẩy bóng tới</b><span>Mặt vợt đi qua điểm chạm, tay duỗi về hướng đánh</span></li>
+      </ol>
+
       <div class="zones" id="zones">
         <div class="colhead" id="headL">Left<small>Trái tay</small></div>
         <div></div>
@@ -297,9 +317,21 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
       </div>
 
       <div class="card">
+        <h2>Check point</h2>
+        <div class="checks">
+          <label><input type="checkbox" id="cpOn" checked> Hô 3 check point trong mỗi cú vung: <b>mở vợt đủ sâu → vung cán tới trước → đẩy bóng tới</b></label>
+        </div>
+        <div class="field" id="cpHoldField">
+          <label for="cpHold">Thời gian giữ ở mỗi check point <output id="cpHoldOut">1,2 giây</output></label>
+          <input type="range" id="cpHold" min="0.5" max="3" step="0.1" value="1.2">
+          <p class="note">Mỗi check point có một tiếng “tốc” trầm kèm tiếng hô. Dừng lại đúng tư thế đó, tự kiểm tra, rồi làm nhịp tiếp theo. Khi đã quen, giảm thời gian giữ để cú vung liền mạch hơn.</p>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>Nhịp tập</h2>
         <div class="field">
-          <label for="pace">Thời gian vung và về sẵn sàng <output id="paceOut">2.5 giây</output></label>
+          <label for="pace"><span id="paceLabel">Thời gian vung và về sẵn sàng</span> <output id="paceOut">2.5 giây</output></label>
           <input type="range" id="pace" min="1.5" max="7" step="0.5" value="2.5">
         </div>
         <div class="grid2">
@@ -389,6 +421,25 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
     </article>
 
     <article class="wide">
+      <h3><span class="tag">Mọi mức</span>Ba check point của cú vung</h3>
+      <p>Khi bật check point, sau mỗi lệnh ứng dụng hô thêm ba nhịp. Ở mỗi nhịp bạn dừng lại một chút và tự kiểm tra tư thế.</p>
+      <div class="steps">
+        <div>
+          <h4>1 · Mở vợt đủ sâu <small>“Mở sâu” · Deep</small></h4>
+          <p>Vai xoay hết, vai ngoài hướng về lưới. Vợt ra sau qua khỏi thân, tay không vợt chỉ theo hướng bóng. Ở mức 2, chiều cao vợt khi mở khớp với lệnh High, Mid hay Low.</p>
+        </div>
+        <div>
+          <h4>2 · Vung cán tới trước <small>“Cán tới” · Handle</small></h4>
+          <p>Hông và thân xoay trước, kéo tay theo. Đuôi cán vợt chỉ về phía bóng, đầu vợt vẫn còn ở phía sau. Cổ tay thả lỏng, chưa lật.</p>
+        </div>
+        <div>
+          <h4>3 · Đẩy bóng tới <small>“Đẩy tới” · Push</small></h4>
+          <p>Mặt vợt đi thẳng qua điểm chạm phía trước người và giữ hướng đánh thêm một đoạn. Tay duỗi về phía mục tiêu, trọng lượng dồn lên chân trước, rồi mới kết thúc qua vai.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="wide">
       <h3><span class="tag">Gợi ý</span>Mức 3: di chuyển một bước</h3>
       <p>Ba loại bước, mỗi loại ứng với một tình huống bóng thật. Mỗi lần chỉ một bước ra, vung, rồi bước về giữa.</p>
       <div class="steps">
@@ -426,8 +477,8 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
   const BEEP_GAP = 340;
 
   const WORDS = {
-    en: { left: 'Left', right: 'Right', high: 'High', mid: 'Mid', low: 'Low', wide: 'Wide', in: 'In', back: 'Back', ready: 'Ready', done: 'Good job', idle: 'Ready' },
-    vi: { left: 'Trái', right: 'Phải', high: 'Cao', mid: 'Giữa', low: 'Thấp', wide: 'Ngang', in: 'Lên', back: 'Lùi', ready: 'Sẵn sàng', done: 'Xong rồi', idle: 'Sẵn sàng' }
+    en: { left: 'Left', right: 'Right', high: 'High', mid: 'Mid', low: 'Low', wide: 'Wide', in: 'In', back: 'Back', ready: 'Ready', done: 'Good job', idle: 'Ready', cp: ['Deep', 'Handle', 'Push'] },
+    vi: { left: 'Trái', right: 'Phải', high: 'Cao', mid: 'Giữa', low: 'Thấp', wide: 'Ngang', in: 'Lên', back: 'Lùi', ready: 'Sẵn sàng', done: 'Xong rồi', idle: 'Sẵn sàng', cp: ['Mở sâu', 'Cán tới', 'Đẩy tới'] }
   };
 
   const defaults = {
@@ -435,7 +486,8 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
     pace: { 1: 2.5, 2: 3, 3: 4 },
     beepMode: 'random', surprise: 1, hand: 'R',
     steps: { wide: true, in: true, back: true },
-    l3Height: true, realistic: true, rate: 1.1, vol: 0.6
+    l3Height: true, realistic: true, rate: 1.1, vol: 0.6,
+    cpOn: true, cpHold: 1.2
   };
 
   function load() {
@@ -574,6 +626,14 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
     callEl.textContent = text || WORDS[S.lang].idle;
     $$('.zone').forEach(z => z.classList.remove('on'));
     setFoot(null);
+    setCp(-1);
+  }
+  // checkpoint strip: i = active checkpoint (-1 clears)
+  function setCp(i) {
+    $$('#cps li').forEach((li, k) => {
+      li.classList.toggle('on', k === i);
+      li.classList.toggle('done', i >= 0 && k < i);
+    });
   }
   function showCall(c) {
     callEl.className = 'call ' + c.side;
@@ -674,6 +734,20 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
       speak(words(c).join(' '));
       updateCounter();
       pushHistory(c);
+      if (S.cpOn) {
+        // the call itself is the cue to start opening; each checkpoint follows after one hold
+        const hold = S.cpHold * 1000;
+        for (let k = 0; k < 3; k++) {
+          await wait(k === 0 ? Math.max(hold, 900) : hold);
+          if (my !== token) return;
+          beep(560, 0.11);
+          setCp(k);
+          speak(WORDS[S.lang].cp[k]);
+        }
+        await wait(hold);
+        if (my !== token) return;
+        setCp(3);
+      }
       await wait(S.pace[S.level] * 1000);
       if (my !== token) return;
       showIdle(' ');
@@ -761,6 +835,15 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
     $('#lvl3opts').hidden = S.level !== 3;
     $('#pace').value = S.pace[S.level];
     $('#paceOut').textContent = String(S.pace[S.level]).replace('.', ',') + ' giây';
+    applyCpUI();
+  }
+  function applyCpUI() {
+    $('#cps').hidden = !S.cpOn;
+    $('#cpHoldField').hidden = !S.cpOn;
+    $('#paceLabel').textContent = S.cpOn ? 'Thời gian về sẵn sàng sau nhịp đẩy' : 'Thời gian vung và về sẵn sàng';
+    $('#cpHoldOut').textContent = Number(S.cpHold).toFixed(1).replace('.', ',') + ' giây';
+    const W = WORDS[S.lang].cp;
+    $$('#cps li').forEach((li, k) => { li.title = 'Tiếng hô: “' + W[k] + '”'; });
   }
   function applyHandUI() {
     const lefty = S.hand === 'L';
@@ -772,6 +855,7 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
     refreshVoices();
     applyHandUI();
+    applyCpUI();
     if (!running) showIdle(started ? callEl.textContent : undefined);
   }
 
@@ -787,6 +871,8 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
   $('#vol').addEventListener('input', (e) => { S.vol = Number(e.target.value); $('#volOut').textContent = Math.round(S.vol * 100) + '%'; save(); });
   $('#l3Height').addEventListener('change', (e) => { S.l3Height = e.target.checked; save(); applyLevelUI(); });
   $('#realistic').addEventListener('change', (e) => { S.realistic = e.target.checked; save(); });
+  $('#cpOn').addEventListener('change', (e) => { S.cpOn = e.target.checked; save(); applyCpUI(); });
+  $('#cpHold').addEventListener('input', (e) => { S.cpHold = Number(e.target.value); save(); applyCpUI(); });
   [['stepWide', 'wide'], ['stepIn', 'in'], ['stepBack', 'back']].forEach(([id, k]) => {
     $('#' + id).addEventListener('change', (e) => {
       S.steps[k] = e.target.checked;
@@ -804,6 +890,8 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
   $('#vol').value = S.vol; $('#volOut').textContent = Math.round(S.vol * 100) + '%';
   $('#l3Height').checked = S.l3Height;
   $('#realistic').checked = S.realistic;
+  $('#cpOn').checked = S.cpOn;
+  $('#cpHold').value = S.cpHold;
   $('#stepWide').checked = S.steps.wide; $('#stepIn').checked = S.steps.in; $('#stepBack').checked = S.steps.back;
   applyLevelUI();
   applyLangUI();
