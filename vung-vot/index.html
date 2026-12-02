@@ -28,12 +28,14 @@
   --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
   --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius: 14px;
+  --fig-skin: #c98f6a; --fig-kit: #dce5ec; --fig-trim: #1f5f99; --fig-shorts: #1f5f99; --fig-shoe: #0f2236; --fig-cap: #0f2236; --fig-grip: #0f2236; --fig-frame: #0f2236; --fig-face: #f4f7f9; --fig-string: #9aa9b6; --fig-seam: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0a1520; --surface: #102131; --surface-2: #172b3d; --ink: #e6edf3; --muted: #93a6b8; --line: #25394d;
     --left: #5ea8ea; --left-soft: #13304a; --right: #ee8559; --right-soft: #3b2116;
     --ball: #d9e83f; --ball-ink: #1c2300; --on-accent: #07121c; --focus: #9fd0ff;
+    --fig-skin: #d9a27e; --fig-kit: #e6edf3; --fig-trim: #5ea8ea; --fig-shorts: #5ea8ea; --fig-shoe: #e6edf3; --fig-cap: #5ea8ea; --fig-grip: #e6edf3; --fig-frame: #e6edf3; --fig-face: #172b3d; --fig-string: #55708a; --fig-seam: #102131;
     color-scheme: dark;
   }
 }
@@ -41,6 +43,7 @@
   --bg: #0a1520; --surface: #102131; --surface-2: #172b3d; --ink: #e6edf3; --muted: #93a6b8; --line: #25394d;
   --left: #5ea8ea; --left-soft: #13304a; --right: #ee8559; --right-soft: #3b2116;
   --ball: #d9e83f; --ball-ink: #1c2300; --on-accent: #07121c; --focus: #9fd0ff;
+    --fig-skin: #d9a27e; --fig-kit: #e6edf3; --fig-trim: #5ea8ea; --fig-shorts: #5ea8ea; --fig-shoe: #e6edf3; --fig-cap: #5ea8ea; --fig-grip: #e6edf3; --fig-frame: #e6edf3; --fig-face: #172b3d; --fig-string: #55708a; --fig-seam: #102131;
   color-scheme: dark;
 }
 
@@ -278,9 +281,48 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
         <div class="colhead" id="headR">Right<small>Thuận tay</small></div>
         <div class="zone left r1" data-side="left" data-h="high">High</div>
         <div class="figure" aria-hidden="true">
-          <svg viewBox="0 0 60 190" preserveAspectRatio="xMidYMid meet">
-            <circle cx="30" cy="20" r="12" fill="none" stroke="var(--muted)" stroke-width="3"/>
-            <path d="M30 34 L30 104 M30 50 L10 82 M30 50 L50 82 M30 104 L14 176 M30 104 L46 176" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+          <svg viewBox="0 0 90 200" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <clipPath id="figStrings"><ellipse cx="0" cy="0" rx="10.5" ry="14"/></clipPath>
+            </defs>
+            <!-- legs: athletic ready stance, knees bent -->
+            <path d="M37 116 L27 148 L31 182" fill="none" stroke="var(--fig-skin)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M53 116 L63 148 L59 182" fill="none" stroke="var(--fig-skin)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- socks + shoes -->
+            <path d="M31 172 L31 181 M59 172 L59 181" fill="none" stroke="var(--fig-kit)" stroke-width="9"/>
+            <path d="M22 186 Q22 179 31 179 Q38 179 39 186 Z" fill="var(--fig-shoe)"/>
+            <path d="M68 186 Q68 179 59 179 Q52 179 51 186 Z" fill="var(--fig-shoe)"/>
+            <!-- shorts -->
+            <path d="M31 96 L59 96 L64 122 L48 124 L45 110 L42 124 L26 122 Z" fill="var(--fig-shorts)"/>
+            <!-- shirt -->
+            <path d="M30 38 Q45 32 60 38 L64 50 L59 54 L58 98 L32 98 L31 54 L26 50 Z" fill="var(--fig-kit)"/>
+            <path d="M39 37 L45 46 L51 37" fill="none" stroke="var(--fig-trim)" stroke-width="2" stroke-linejoin="round"/>
+            <!-- arms to the grip in front of the body -->
+            <path d="M30 48 Q22 70 40 86" fill="none" stroke="var(--fig-skin)" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M60 48 Q68 70 50 86" fill="none" stroke="var(--fig-skin)" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- head, cap -->
+            <path d="M41 28 L49 28 L49 36 L41 36 Z" fill="var(--fig-skin)"/>
+            <circle cx="45" cy="19" r="11" fill="var(--fig-skin)"/>
+            <path d="M34 18 Q35 6 45 6 Q55 6 56 18 Z" fill="var(--fig-cap)"/>
+            <path d="M33 17 L58 17 Q62 18 63 20 L33 20 Z" fill="var(--fig-cap)"/>
+            <!-- racket: held in front, head up to the forehand side -->
+            <g id="figRacket">
+              <path d="M45 90 L58 70" fill="none" stroke="var(--fig-grip)" stroke-width="5" stroke-linecap="round"/>
+              <path d="M58 70 L54 64 M58 70 L66 66" fill="none" stroke="var(--fig-frame)" stroke-width="2.5" stroke-linecap="round"/>
+              <g transform="translate(64 52) rotate(32)">
+                <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="var(--fig-face)"/>
+                <g clip-path="url(#figStrings)" stroke="var(--fig-string)" stroke-width="0.9">
+                  <path d="M-6 -16 V16 M-3 -16 V16 M0 -16 V16 M3 -16 V16 M6 -16 V16 M-12 -9 H12 M-12 -5 H12 M-12 -1 H12 M-12 3 H12 M-12 7 H12 M-12 11 H12" fill="none"/>
+                </g>
+                <ellipse cx="0" cy="0" rx="10.5" ry="14" fill="none" stroke="var(--fig-frame)" stroke-width="2.6"/>
+              </g>
+              <circle cx="44" cy="88" r="4.5" fill="var(--fig-skin)"/>
+            </g>
+            <!-- ball -->
+            <g transform="translate(16 30)">
+              <circle cx="0" cy="0" r="6" fill="var(--ball)"/>
+              <path d="M-5.5 -2.5 Q0 0 -2.5 5.5 M5.5 2.5 Q0 0 2.5 -5.5" fill="none" stroke="var(--fig-seam)" stroke-width="1.1" stroke-linecap="round"/>
+            </g>
           </svg>
         </div>
         <div class="zone right r1" data-side="right" data-h="high">High</div>
@@ -650,6 +692,7 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
     $$('.zone').forEach(z => z.classList.remove('on'));
     setFoot(null);
     setCp(-1);
+    setRacket('right');
   }
   // checkpoint strip: i = active checkpoint (-1 clears)
   function setCp(i) {
@@ -668,6 +711,12 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
       z.classList.toggle('on', on);
     });
     setFoot(c);
+    setRacket(c.side);
+  }
+  // mirror the figure's racket to the side that was called
+  function setRacket(side) {
+    const g = document.getElementById('figRacket');
+    if (g) g.setAttribute('transform', side === 'left' ? 'translate(90 0) scale(-1 1)' : '');
   }
   function flashDot(i) {
     const dots = $$('#beeps i');
