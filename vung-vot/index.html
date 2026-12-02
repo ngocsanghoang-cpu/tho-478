@@ -184,6 +184,26 @@ button.go {
   padding: 12px 18px;
 }
 button.go:hover { filter: brightness(0.96); border-color: var(--ball); }
+.switch {
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+}
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.switch .track {
+  flex: none; position: relative; width: 56px; height: 32px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--line); transition: background 150ms, border-color 150ms;
+}
+.switch .thumb {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--muted); transition: transform 150ms, background 150ms;
+}
+.switch input:checked + .track { background: var(--ball); border-color: var(--ball); }
+.switch input:checked + .track .thumb { transform: translateX(24px); background: var(--ball-ink); }
+.switch input:focus-visible + .track { outline: 3px solid var(--focus); outline-offset: 2px; }
+.switch-text { display: flex; flex-direction: column; min-width: 0; }
+.switch-text b { font-family: var(--font-display); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.1; }
+.switch-text small { color: var(--muted); font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) { .switch .track, .switch .thumb { transition: none; } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .card h2 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 
@@ -290,6 +310,11 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
         <button id="resetBtn" type="button" title="Dừng và đếm lại từ đầu">Làm lại</button>
         <button id="testBtn" type="button" title="Nghe thử một lệnh">Thử giọng</button>
       </div>
+      <label class="switch" for="cpOn">
+        <input type="checkbox" id="cpOn" role="switch" checked>
+        <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+        <span class="switch-text"><b>Hô check point</b><small id="cpState">Đang bật: mở sâu → cán tới → đẩy tới</small></span>
+      </label>
       <p class="note">Phím <kbd>Space</kbd> để bắt đầu hoặc tạm dừng. Màn hình sẽ được giữ sáng khi đang tập (nếu trình duyệt cho phép).</p>
 
       <div class="card">
@@ -318,9 +343,7 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
 
       <div class="card">
         <h2>Check point</h2>
-        <div class="checks">
-          <label><input type="checkbox" id="cpOn" checked> Hô 3 check point trong mỗi cú vung: <b>mở vợt đủ sâu → vung cán tới trước → đẩy bóng tới</b></label>
-        </div>
+        <p class="note" id="cpOffNote" hidden>Check point đang tắt: mỗi lệnh chỉ vung một lần liền mạch rồi về. Bật lại bằng nút gạt “Hô check point” cạnh nút Bắt đầu.</p>
         <div class="field" id="cpHoldField">
           <label for="cpHold">Thời gian giữ ở mỗi check point <output id="cpHoldOut">1,2 giây</output></label>
           <input type="range" id="cpHold" min="0.5" max="3" step="0.1" value="1.2">
@@ -740,6 +763,7 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
         for (let k = 0; k < 3; k++) {
           await wait(k === 0 ? Math.max(hold, 900) : hold);
           if (my !== token) return;
+          if (!S.cpOn) break; // switched off mid-swing: skip the remaining checkpoints
           beep(560, 0.11);
           setCp(k);
           speak(WORDS[S.lang].cp[k]);
@@ -840,6 +864,9 @@ kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; 
   function applyCpUI() {
     $('#cps').hidden = !S.cpOn;
     $('#cpHoldField').hidden = !S.cpOn;
+    $('#cpOffNote').hidden = S.cpOn;
+    $('#cpOn').checked = S.cpOn;
+    $('#cpState').textContent = S.cpOn ? 'Đang bật: mở sâu → cán tới → đẩy tới' : 'Đang tắt: vung liền mạch, không dừng';
     $('#paceLabel').textContent = S.cpOn ? 'Thời gian về sẵn sàng sau nhịp đẩy' : 'Thời gian vung và về sẵn sàng';
     $('#cpHoldOut').textContent = Number(S.cpHold).toFixed(1).replace('.', ',') + ' giây';
     const W = WORDS[S.lang].cp;
